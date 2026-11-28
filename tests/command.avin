@@ -1,0 +1,57 @@
+module tests
+
+// The command line: `--version` and `--help` are answered without the terminal being taken over, and
+// anything else given is refused. The built program is run without a terminal, where the full screen
+// could not open.
+import avin.cli.{HelpRequested, Invalid, VersionRequested}
+import avin.fs
+import avin.process
+import avin.process.Command
+import dev.avinlang.typist.{commandLine, version}
+
+@test("--version asks for the name and the version on one line")
+versionAsked()
+  assertEq(version, "0.2.2")
+  commandLine.parse(["--version"]) match
+    Err(VersionRequested(text)) -> assertEq(text, "typist 0.2.2")
+    _ -> assert(false, "--version was not taken as a request for the version")
+
+@test("--help and -h ask for the usage, which names both options")
+helpAsked()
+  for arg in ["--help", "-h"]
+    commandLine.parse([arg]) match
+      Err(HelpRequested(text)) ->
+        assert(text.contains("Usage: typist"), "the usage line")
+        assert(text.contains("Typing practice in the terminal"), "what the program is")
+        assert(text.contains("--help") && text.contains("--version"), "both options")
+      _ -> assert(false, s"$arg was not taken as a request for the help")
+
+@test("no arguments are accepted, and an unknown option or a stray word is refused")
+otherArguments()
+  assert(commandLine.parse([]).isOk)
+  for args in [["--speed"], ["-x"], ["drill"], ["drill", "words"]]
+    commandLine.parse(args) match
+      Err(e) ->
+        assert(e is Invalid(_, _, _, _), s"${args(0)} is a mistake")
+        assertEq(e.exitCode, 2)
+      Ok(_) -> assert(false, s"${args(0)} was accepted")
+
+@test("the version is the manifest's")
+manifestVersion()
+  val manifest = fs.readText(process.currentDir().getOrElse("") + "/avin.hocon").getOrElse("")
+  assert(manifest.contains(s"name = \"typist\", version = \"$version\""), "avin.hocon names another version")
+
+@test("the built program answers --version and --help and refuses an unknown option, with no terminal")
+builtProgram()
+  val dir = fs.createTempDir("typist-command-").getOrElse("")
+  assert(dir != "")
+  defer fs.removeDirAll(dir)
+  val compiler = process.env("AVIN_COMPILER").getOrElse("avin")
+  val here = process.currentDir().getOrElse("")
+  val typist = dir + "/typist"
+  assert(Command(compiler, "build", here, "-o", typist).output().isOk, "building typist")
+  assertEq(Command(typist, "--version").output().getOrElse(""), "typist 0.2.2\n")
+  val help = Command(typist, "--help").output().getOrElse("")
+  assert(help.contains("Usage: typist") && help.contains("--version"), "the usage")
+  assert(!help.contains("\u{1b}"), "the help took over the terminal")
+  assert(Command(typist, "--speed").output().isErr, "an unknown option ends with a failing status")

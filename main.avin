@@ -2,14 +2,18 @@
 import avin.io.IoError
 import avin.random.Random
 import avin.time
-import dev.avinlang.typist.{Practice, Quit, draw}
+import dev.avinlang.typist.{Practice, Quit, commandLine, draw}
 import dev.avinlang.tui.{Options, Terminal}
 
-main() -> int = Terminal.use(Options(), run).flatMap(r -> r) match
-  Ok(()) -> 0
-  Err(e) ->
-    eprintln(s"typist: ${e.message}")
-    1
+// `--help` and `--version` are answered, and a mistaken argument refused, before the terminal is
+// taken over.
+main(args: Vector[string]) -> int
+  commandLine.parseOrExit(args)
+  Terminal.use(Options(), run).flatMap(r -> r) match
+    Ok(()) -> 0
+    Err(e) ->
+      eprintln(s"typist: ${e.message}")
+      1
 
 // How long to wait for a key before drawing again, so the clock and speed stay current.
 val tick: time.Duration = time.millis(100)

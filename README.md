@@ -3,14 +3,23 @@
 Typing practice in the terminal, written in Avin with [`dev.avinlang.tui`](https://github.com/avin-lang/tui).
 Type literary passages or word drills and watch your speed and accuracy as you go.
 
+Install it with Homebrew (macOS on Apple silicon):
+
+```sh
+brew install avin-lang/tap/typist
+```
+
+Or build it from this repository:
+
 ```sh
 avin run .
 avin build . -o typist
 avin test .
 ```
 
-The manifest fetches `avin-lang/tui` 0.2.6. Run it in a terminal at least 40 columns wide and 15
-rows tall.
+This is typist 0.2.2. It needs Avin 0.0.41 or later, and the manifest fetches `avin-lang/tui`
+0.2.10. Run it in a terminal at least 40 columns wide and 15 rows tall. `typist --version` prints
+the version and `typist --help` the usage; neither opens the full screen.
 
 ## Drills
 
@@ -63,4 +72,5 @@ Paste is ignored.
 the mistakes drill, the menu, drill and results keys, the layout of passages in rows, and every
 screen drawn into a grid at sizes from too small to large. `tests/pty.avin` builds the program and
 runs it under `script`, which gives it a pseudo-terminal, to check that it draws on the alternate
-screen, quits on Ctrl-C and puts the terminal back.
+screen, quits on Ctrl-C and puts the terminal back. `tests/command.avin` covers `--version`, `--help`
+and refused arguments, in the parser and in the built program.

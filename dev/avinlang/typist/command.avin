@@ -1,0 +1,9 @@
+module dev.avinlang.typist
+
+import avin.cli
+
+// The program's version, as `--version` prints it and the manifest records it.
+val version = "0.2.2"
+
+// What typist takes on its command line: `--help` and `--version`, and nothing else.
+val commandLine = cli.Parser("typist", "Typing practice in the terminal, with live speed and accuracy.", version)
