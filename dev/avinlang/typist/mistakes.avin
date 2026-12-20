@@ -10,7 +10,7 @@ class Mistakes()
   // Remembers the word around character `at` of `target`, where a mistake was just made. A mistake
   // on whitespace, or in a token with no letters, remembers nothing.
   record(target: Vector[char], at: int)
-    if wordAt(target, at) is Some(word) && !known(word) then words.addOne(word)
+    if wordAt(target, at) is Some(word) and not known(word) then words.addOne(word)
 
   // Whether `word` is remembered already, in any case.
   known(word: string) -> bool = words.exists(w -> w.compareIgnoreCase(word) == 0)
@@ -23,19 +23,19 @@ class Mistakes()
 // its capital, alone and in its contractions. None where `at` is outside the text, on whitespace, or
 // in a token with no letters.
 wordAt(target: Vector[char], at: int) -> Option[string]
-  if !(0 <= at < target.length) || target(at).isWhitespace then return None
+  if not (0 <= at < target.length) or target(at).isWhitespace then return None
   val start = target.lastIndexWhere(c -> c.isWhitespace, at) + 1
   val after = target.indexWhere(c -> c.isWhitespace, at)
   val end = if after < 0 then target.length else after
-  val inner = (i: int) -> start < i < end -1 && target(i - 1).isLetter && target(i + 1).isLetter
+  val inner = (i: int) -> start < i < end -1 and target(i - 1).isLetter and target(i + 1).isLetter
   val word = (start ..< end)
-    .filter(i -> target(i).isLetter || isApostrophe(target(i)) && inner(i))
+    .filter(i -> target(i).isLetter or isApostrophe(target(i)) and inner(i))
     .map(i -> if target(i).isLetter then target(i).toString() else "'")
     .mkString("")
   if word.isEmpty then None else Some(firstPerson(word))
 
-private isApostrophe(c: char) -> bool = c == '\'' || c == '’'
+private isApostrophe(c: char) -> bool = c == '\'' or c == '’'
 
 private firstPerson(word: string) -> string
   val lower = word.toLower
-  if lower == "i" || lower.startsWith("i'") then "I" + lower.drop(1) else word
+  if lower == "i" or lower.startsWith("i'") then "I" + lower.drop(1) else word

@@ -18,7 +18,7 @@ rowsOf(text: string, cols: int) -> Vector[Row]
   for line in wrap(text, cols)
     val start = at
     at += line.charCount
-    while at < chars.length && chars(at) == ' '
+    while at < chars.length and chars(at) == ' '
       at += 1
     rows.addOne(Row(start, at))
   rows.result()

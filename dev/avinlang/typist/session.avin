@@ -40,7 +40,7 @@ class Session(val passage: string)
   // Types `c` at the cursor and answers whether it was a mistake. A control character, or any key
   // once the passage is done, types nothing.
   typeChar(c: char, now: long) -> bool
-    if done || c < ' ' || c == '\u{7f}' then return false
+    if done or c < ' ' or c == '\u{7f}' then return false
     if started.isEmpty then started = Some(now)
     val wrong = c != target(cursor)
     keystrokes += 1
@@ -51,7 +51,7 @@ class Session(val passage: string)
 
   // Takes back the last character typed, unless the passage is done.
   backspace()
-    if !done && typed.nonEmpty then typed.remove(typed.length - 1)
+    if not done and typed.nonEmpty then typed.remove(typed.length - 1)
 
   // How long typing has taken, frozen once the passage is done.
   elapsed(now: long) -> long = started match

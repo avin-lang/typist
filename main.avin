@@ -25,6 +25,6 @@ run(term: Terminal) -> Result[unit, IoError]
     val g = term.frame()
     draw(g, app, now())
     term.present(g)?
-    if term.poll(tick) is Some(event) && app.handle(event, now()) == Quit then return Ok(())
+    if term.poll(tick) is Some(event) and app.handle(event, now()) == Quit then return Ok(())
 
 private now() -> long = time.monotonic().toMillis

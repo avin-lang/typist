@@ -9,9 +9,9 @@ checkCollection(excerpts: Vector[Excerpt], shortest: int)
     val e = excerpts(i)
     assert(e.text.charCount >= shortest, e.text)
     assert(e.text.forall(c -> ' ' <= c <= '~'), s"printable ASCII only: ${e.text}")
-    assert(!e.text.contains("  "), s"single spaces only: ${e.text}")
+    assert(not e.text.contains("  "), s"single spaces only: ${e.text}")
     assertEq(e.text, e.text.trim)
-    assert(e.work.author.nonEmpty && e.work.title.nonEmpty)
+    assert(e.work.author.nonEmpty and e.work.title.nonEmpty)
     assert(e.work.source.startsWith("https://www.gutenberg.org/ebooks/"))
     for j in i + 1 ..< excerpts.length
       assert(e.text != excerpts(j).text)
@@ -33,7 +33,7 @@ longCollection()
 @test("the sources page's counts hold: two longer excerpts from Carroll and Melville, one from the rest")
 longSources()
   for e in longExcerpts
-    val expected = if e.work.author == "Lewis Carroll" || e.work.author == "Herman Melville" then 2 else 1
+    val expected = if e.work.author == "Lewis Carroll" or e.work.author == "Herman Melville" then 2 else 1
     assert(longExcerpts.count(x -> x.work == e.work) == expected, e.work.title)
   assertEq(longExcerpts.map(e -> e.work).distinct.length, 6)
 
@@ -46,7 +46,7 @@ selection()
     val chosen = choose(rng, 24, previous)
     assert(0 <= chosen < 24)
     assert(previous != Some(chosen))
-    if !seen.contains(chosen) then seen.addOne(chosen)
+    if not seen.contains(chosen) then seen.addOne(chosen)
     previous = Some(chosen)
   assertEq(seen.length, 24)
 
@@ -58,7 +58,7 @@ initialSelection()
   for _ in 0 ..< 200
     val chosen = choose(a, 24, None)
     assertEq(chosen, choose(b, 24, None))
-    if !seen.contains(chosen) then seen.addOne(chosen)
+    if not seen.contains(chosen) then seen.addOne(chosen)
   assert(seen.length > 4)
 
 @test("a collection of one is chosen again rather than failing")

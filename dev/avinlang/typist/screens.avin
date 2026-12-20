@@ -39,7 +39,7 @@ menuTable() -> Table
 
 // Draws the whole screen for `app` at time `now`: the menu or the drill, and the results over it.
 draw(g: Grid, app: Practice, now: long)
-  if g.width < minWidth || g.height < minHeight
+  if g.width < minWidth or g.height < minHeight
     g.textBlock(
       g.area().pad(1, 0),
       s"Make the terminal at least $minWidth columns by $minHeight rows.",
@@ -136,7 +136,7 @@ spansOf(s: Session, row: Row) -> Vector[Span]
       spans.addOne(Span(run.text, Some(styleOf(mark))))
       run = StringWriter()
       mark = m
-    run.writeChar(if m == Wrong && s.target(i) == ' ' then '·' else s.target(i))
+    run.writeChar(if m == Wrong and s.target(i) == ' ' then '·' else s.target(i))
   if row.end > row.start then spans.addOne(Span(run.text, Some(styleOf(mark))))
   spans.result()
 
@@ -153,7 +153,7 @@ accuracyColor(p >= 85) = Yellow
 accuracyColor(_) = Red
 
 // Milliseconds as minutes and seconds, `1:05`.
-clock(ms: long) -> string = f"${ms / 60000}:${ms / 1000 % 60}%02d"
+clock(ms: long) -> string = f"${ms / 60000}:${ms / 1000 rem 60}%02d"
 
 // The line under the passage: how to begin, then the mistakes so far.
 hint(s: Session) -> string =
