@@ -11,9 +11,9 @@ import dev.avinlang.typist.{commandLine, version}
 
 @test("--version asks for the name and the version on one line")
 versionAsked()
-  assertEq(version, "0.2.3")
+  assertEq(version, "0.2.4")
   commandLine.parse(["--version"]) match
-    Err(VersionRequested(text)) -> assertEq(text, "typist 0.2.3")
+    Err(VersionRequested(text)) -> assertEq(text, "typist 0.2.4")
     _ -> assert(false, "--version was not taken as a request for the version")
 
 @test("--help and -h ask for the usage, which names both options")
@@ -55,7 +55,7 @@ builtProgram()
   val here = process.currentDir().getOrElse("")
   val typist = dir + "/typist"
   assert(Command(compiler, "build", here, "-o", typist).output().isOk, "building typist")
-  assertEq(Command(typist, "--version").output().getOrElse(""), "typist 0.2.3\n")
+  assertEq(Command(typist, "--version").output().getOrElse(""), "typist 0.2.4\n")
   val help = Command(typist, "--help").output().getOrElse("")
   assert(help.contains("Usage: typist") and help.contains("--version"), "the usage")
   assert(not help.contains("\u{1b}"), "the help took over the terminal")

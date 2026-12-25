@@ -17,8 +17,8 @@ avin build . -o typist
 avin test .
 ```
 
-This is typist 0.2.3. It needs Avin 0.0.82 or later, and the manifest fetches `avin-lang/tui`
-0.2.14. Run it in a terminal at least 40 columns wide and 15 rows tall. `typist --version` prints
+This is typist 0.2.4. It needs Avin 0.0.83 or later, and the manifest fetches `avin-lang/tui`
+0.2.15. Run it in a terminal at least 40 columns wide and 15 rows tall. `typist --version` prints
 the version and `typist --help` the usage; neither opens the full screen.
 
 ## Drills
