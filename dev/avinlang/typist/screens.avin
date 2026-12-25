@@ -1,8 +1,9 @@
 module dev.avinlang.typist
 
 import dev.avinlang.tui.{
-  Bold, BrightBlack, BrightWhite, Char, Color, Column, Cyan, Enter, Escape, Event, Fill, Fixed, Green, Grid, KeyPress,
-  Modal, Rect, Red, Reverse, Rounded, Scrollbar, Span, Style, Tab, Table, Yellow, textWidth
+  Bold, BrightBlack, BrightWhite, Char, Color, Column, Cyan, Enter, Escape, Event, Fill, Fixed,
+  Green, Grid, KeyPress, Modal, Rect, Red, Reverse, Rounded, Scrollbar, Span, Style, Tab, Table,
+  Yellow, textWidth
 }
 
 // The smallest terminal the program draws in, and the widest its column of text grows.
@@ -18,17 +19,22 @@ private val menuKeys: Vector[(string, string)] = [
   ("↑↓", "move"),
   ("Enter", "start"),
   ("1-4", "choose"),
-  ("Esc", "quit")
+  ("Esc", "quit"),
 ]
 
 private val drillKeys: Vector[(string, string)] = [
   ("Ctrl-R", "retry"),
   ("Tab", "next"),
   ("Esc", "menu"),
-  ("Ctrl-C", "quit")
+  ("Ctrl-C", "quit"),
 ]
 
-private val resultKeys: Vector[(string, string)] = [("Enter", "next"), ("r", "retry"), ("Esc", "menu"), ("q", "quit")]
+private val resultKeys: Vector[(string, string)] = [
+  ("Enter", "next"),
+  ("r", "retry"),
+  ("Esc", "menu"),
+  ("q", "quit"),
+]
 
 // The menu: the number that starts a mode, its name, and what it holds; no headings.
 menuTable() -> Table
@@ -43,7 +49,7 @@ draw(g: Grid, app: Practice, now: long)
     g.textBlock(
       g.area().pad(1, 0),
       s"Make the terminal at least $minWidth columns by $minHeight rows.",
-      Style.fg(Yellow)
+      Style.fg(Yellow),
     )
     return
   val page = g.area().centered(min(g.width - 4, maxWidth), g.height)
@@ -51,7 +57,16 @@ draw(g: Grid, app: Practice, now: long)
   app.modals.draw(g, g.area())
 
 private drawMenu(g: Grid, page: Rect, app: Practice)
-  val parts = page.rows([Fixed(1), Fixed(1), Fixed(1), Fixed(app.modes.length), Fixed(1), Fill(), Fixed(1), Fixed(1)])
+  val parts = page.rows([
+    Fixed(1),
+    Fixed(1),
+    Fixed(1),
+    Fixed(app.modes.length),
+    Fixed(1),
+    Fill(),
+    Fixed(1),
+    Fixed(1),
+  ])
   heading(g, parts(1), "choose a drill")
   app.menu.drawSpans(g, parts(3), app.modes.map(m -> menuRow(app, m)))
   g.textBlock(parts(5), "Words you mistype are remembered until you quit.", dim)
@@ -72,9 +87,18 @@ about(app, MyMistakes) =
 
 private drawDrill(g: Grid, page: Rect, app: Practice, now: long)
   val s = app.session
-  val parts = page.rows(
-    [Fixed(1), Fixed(1), Fixed(1), Fixed(1), Fixed(1), Fixed(1), Fill(), Fixed(1), Fixed(1), Fixed(1)]
-  )
+  val parts = page.rows([
+    Fixed(1),
+    Fixed(1),
+    Fixed(1),
+    Fixed(1),
+    Fixed(1),
+    Fixed(1),
+    Fill(),
+    Fixed(1),
+    Fixed(1),
+    Fixed(1),
+  ])
   heading(g, parts(1), title(app.mode))
   drawFigures(g, parts(3), s, now)
   drawProgress(g, parts(4), s)
@@ -86,7 +110,12 @@ private drawDrill(g: Grid, page: Rect, app: Practice, now: long)
   g.keyHints(page.x, parts(8).y, drillKeys, keyStyle, dim, clip = parts(8))
 
 private heading(g: Grid, r: Rect, subtitle: string)
-  g.spans(r.x, r.y, [Span("typist", Some(Style.fg(Cyan).with(Bold))), Span("  "), Span(subtitle, Some(dim))], clip = r)
+  g.spans(
+    r.x,
+    r.y,
+    [Span("typist", Some(Style.fg(Cyan).with(Bold))), Span("  "), Span(subtitle, Some(dim))],
+    clip = r,
+  )
 
 // The live figures: speed, accuracy in a colour for how good it is, and the time taken.
 private drawFigures(g: Grid, r: Rect, s: Session, now: long)
@@ -100,9 +129,9 @@ private drawFigures(g: Grid, r: Rect, s: Session, now: long)
       Span(s"${s.accuracy}%", Some(accuracy)),
       Span(" accuracy    "),
       Span(clock(s.elapsed(now)), Some(figure)),
-      Span(" time")
+      Span(" time"),
     ],
-    clip = r
+    clip = r,
   )
 
 // A bar for how far through the passage the cursor is, and the count of characters.
@@ -120,17 +149,23 @@ private drawPassage(g: Grid, box: Rect, s: Session, source: string)
   val text = inside.pad(1, 0)
   val rows = rowsOf(s.passage, text.w)
   val first = firstShown(rowOf(rows, s.cursor), rows.length, text.h)
-  for k in 0 ..< min(text.h, rows.length - first)
+  for k in 0..<min(text.h, rows.length - first)
     // A space dropped where a row breaks lands in the right-hand margin, inside the box.
     g.spans(text.x, text.y + k, spansOf(s, rows(first + k)), clip = inside)
-  g.scrollbar(Rect(box.right() - 1, inside.y, 1, inside.h), rows.length, first, text.h, Scrollbar(dim, Style.fg(Cyan)))
+  g.scrollbar(
+    Rect(box.right() - 1, inside.y, 1, inside.h),
+    rows.length,
+    first,
+    text.h,
+    Scrollbar(dim, Style.fg(Cyan)),
+  )
 
 // The characters of `row` in runs of one mark each, a mistyped space shown as `·`.
 spansOf(s: Session, row: Row) -> Vector[Span]
   val spans = Vector.newBuilder[Span]()
   var run = StringWriter()
   var mark = s.mark(row.start)
-  for i in row.start ..< row.end
+  for i in row.start..<row.end
     val m = s.mark(i)
     if m != mark
       spans.addOne(Span(run.text, Some(styleOf(mark))))
@@ -159,7 +194,8 @@ clock(ms: long) -> string = f"${ms / 60000}:${ms / 1000 rem 60}%02d"
 hint(s: Session) -> string =
   if s.started.isEmpty then "Start typing when ready: the clock starts with your first key."
   else if s.mistakes == 0 then "No mistakes yet."
-  else s"${s.mistakes} ${if s.mistakes == 1 then "mistake" else "mistakes"} so far. Backspace corrects."
+  else
+    s"${s.mistakes} ${if s.mistakes == 1 then "mistake" else "mistakes"} so far. Backspace corrects."
 
 // What a finished drill scored, as label and value.
 figuresOf(s: Session) -> Vector[(string, string)]
@@ -169,7 +205,7 @@ figuresOf(s: Session) -> Vector[(string, string)]
     ("Accuracy", s"${s.accuracy}%"),
     ("Time", clock(s.elapsed(at))),
     ("Correct", s"${s.correct} of ${s.target.length} characters"),
-    ("Mistakes", s"${s.mistakes} of ${s.keystrokes} keystrokes")
+    ("Mistakes", s"${s.mistakes} of ${s.keystrokes} keystrokes"),
   ]
 
 // The box over a finished drill: its scores, and keys for what next. `choose` hears the answer.

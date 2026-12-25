@@ -2,7 +2,10 @@ module tests
 
 // The passages and word lists, and how drills are drawn from them.
 import avin.random.Random
-import dev.avinlang.typist.{Excerpt, choose, drillLength, longExcerpts, shortExcerpts, trickyWords, wordDrill}
+
+import dev.avinlang.typist.{
+  Excerpt, choose, drillLength, longExcerpts, shortExcerpts, trickyWords, wordDrill
+}
 
 checkCollection(excerpts: Vector[Excerpt], shortest: int)
   for i in excerpts.indices
@@ -13,7 +16,7 @@ checkCollection(excerpts: Vector[Excerpt], shortest: int)
     assertEq(e.text, e.text.trim)
     assert(e.work.author.nonEmpty and e.work.title.nonEmpty)
     assert(e.work.source.startsWith("https://www.gutenberg.org/ebooks/"))
-    for j in i + 1 ..< excerpts.length
+    for j in i + 1..<excerpts.length
       assert(e.text != excerpts(j).text)
 
 @test("short excerpts: 24, four from each of six books, printable and distinct")
@@ -30,10 +33,13 @@ longCollection()
   assertEq(longExcerpts.length, 8)
   checkCollection(longExcerpts, 550)
 
-@test("the sources page's counts hold: two longer excerpts from Carroll and Melville, one from the rest")
+@test(
+  "the sources page's counts hold: two longer excerpts from Carroll and Melville, one from the rest"
+)
 longSources()
   for e in longExcerpts
-    val expected = if e.work.author == "Lewis Carroll" or e.work.author == "Herman Melville" then 2 else 1
+    val expected =
+      if e.work.author == "Lewis Carroll" or e.work.author == "Herman Melville" then 2 else 1
     assert(longExcerpts.count(x -> x.work == e.work) == expected, e.work.title)
   assertEq(longExcerpts.map(e -> e.work).distinct.length, 6)
 
@@ -42,7 +48,7 @@ selection()
   val rng = Random(42)
   val seen = Buffer[int]()
   var previous: Option[int] = None
-  for _ in 0 ..< 1000
+  for _ in 0..<1000
     val chosen = choose(rng, 24, previous)
     assert(0 <= chosen < 24)
     assert(previous != Some(chosen))
@@ -55,7 +61,7 @@ initialSelection()
   val a = Random(123)
   val b = Random(123)
   val seen = Buffer[int]()
-  for _ in 0 ..< 200
+  for _ in 0..<200
     val chosen = choose(a, 24, None)
     assertEq(chosen, choose(b, 24, None))
     if not seen.contains(chosen) then seen.addOne(chosen)

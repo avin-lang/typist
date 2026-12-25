@@ -39,9 +39,14 @@ otherArguments()
 @test("the version is the manifest's")
 manifestVersion()
   val manifest = fs.readText(process.currentDir().getOrElse("") + "/avin.hocon").getOrElse("")
-  assert(manifest.contains(s"name = \"typist\", version = \"$version\""), "avin.hocon names another version")
+  assert(
+    manifest.contains(s"name = \"typist\", version = \"$version\""),
+    "avin.hocon names another version",
+  )
 
-@test("the built program answers --version and --help and refuses an unknown option, with no terminal")
+@test(
+  "the built program answers --version and --help and refuses an unknown option, with no terminal"
+)
 builtProgram()
   val dir = fs.createTempDir("typist-command-").getOrElse("")
   assert(dir != "")

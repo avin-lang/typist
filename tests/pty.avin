@@ -18,11 +18,18 @@ ctrlCQuits()
   val here = process.currentDir().getOrElse("")
   assert(Command(compiler, "build", here, "-o", dir + "/typist").output().isOk, "building typist")
   val keys = "(sleep 2; printf 3; sleep 1; printf Hel; sleep 1; printf '\\003'; sleep 1)"
-  val script = keys + " | script -q /dev/null sh -c 'stty cols 80 rows 24; \"$TYPIST\"; echo STATUS=$?; stty -a'"
+  val script = keys
+    + " | script -q /dev/null sh -c 'stty cols 80 rows 24; \"$TYPIST\"; echo STATUS=$?; stty -a'"
   val shown = Command("sh", "-c", script).withEnv("TYPIST", dir + "/typist").output().getOrElse("")
   assert(shown.contains("\u{1b}[?1049h"), "it drew on the alternate screen")
   assert(shown.contains("choose a drill"), "it drew the menu")
-  assert(shown.contains("Tricky words") and shown.contains("wpm"), "it drew the drill with live figures")
+  assert(
+    shown.contains("Tricky words") and shown.contains("wpm"),
+    "it drew the drill with live figures",
+  )
   assert(shown.contains("STATUS=0"), "it ended with status 0")
-  assert(shown.lastIndexOf("\u{1b}[?1049l") > shown.indexOf("\u{1b}[?1049h"), "it left the alternate screen")
+  assert(
+    shown.lastIndexOf("\u{1b}[?1049l") > shown.indexOf("\u{1b}[?1049h"),
+    "it left the alternate screen",
+  )
   assert(shown.contains("lflags: icanon") and shown.contains(" echo "), "cooked mode again")

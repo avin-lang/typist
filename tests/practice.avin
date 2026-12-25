@@ -5,11 +5,13 @@ module tests
 import avin.random.Random
 
 import dev.avinlang.typist.{
-  LongPassages, Mode, MyMistakes, Practice, Quit, Session, ShortPassages, Stay, TrickyWords, longExcerpts,
-  shortExcerpts, trickyWords
+  LongPassages, Mode, MyMistakes, Practice, Quit, Session, ShortPassages, Stay, TrickyWords,
+  longExcerpts, shortExcerpts, trickyWords
 }
 
-import dev.avinlang.tui.{Alt, Backspace, Char, Ctrl, Down, Enter, Escape, Event, KeyPress, Paste, Resize, Stop, Tab, Up}
+import dev.avinlang.tui.{
+  Alt, Backspace, Char, Ctrl, Down, Enter, Escape, Event, KeyPress, Paste, Resize, Stop, Tab, Up
+}
 
 key(c: char) -> Event = KeyPress(Char(c), 0)
 ctrl(c: char) -> Event = KeyPress(Char(c), Ctrl)
@@ -49,13 +51,15 @@ mistakesNeedAMistake()
   app.handle(key('4'), 0)
   assert(app.choosing)
   assert(not app.available(MyMistakes))
-  for _ in 0 ..< 5
+  for _ in 0..<5
     app.handle(KeyPress(Down, 0), 0)
   assertEq(app.menu.selected, 3)
   app.handle(KeyPress(Enter, 0), 0)
   assert(app.choosing)
 
-@test("Ctrl-C and a signal quit from the menu, a drill and the results; Esc quits only from the menu")
+@test(
+  "Ctrl-C and a signal quit from the menu, a drill and the results; Esc quits only from the menu"
+)
 quitting()
   for e in [ctrl('c'), Stop(15), KeyPress(Char('c'), Ctrl | Alt)]
     assertEq(Practice(Random(1)).handle(e, 0), Quit)
@@ -71,7 +75,7 @@ retryAndNext()
   val app = Practice(Random(1))
   for m in [ShortPassages, LongPassages]
     app.start(m)
-    for _ in 0 ..< 30
+    for _ in 0..<30
       val previous = app.session.passage
       app.handle(key('x'), 0)
       app.handle(ctrl('r'), 0)
@@ -93,7 +97,13 @@ attribution()
 @test("paste, resize, Enter mid-drill and Alt keys type nothing; q is an ordinary character")
 ignoredEvents()
   val app = drilling(ShortPassages, "quiz")
-  for e in [Paste("quiz"), Resize(80, 24), KeyPress(Enter, 0), KeyPress(Char('q'), Alt), KeyPress(Up, 0)]
+  for e in [
+    Paste("quiz"),
+    Resize(80, 24),
+    KeyPress(Enter, 0),
+    KeyPress(Char('q'), Alt),
+    KeyPress(Up, 0),
+  ]
     assertEq(app.handle(e, 100), Stay)
   assertEq(app.session.keystrokes, 0)
   app.handle(key('q'), 100)

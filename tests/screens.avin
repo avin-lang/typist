@@ -5,8 +5,9 @@ module tests
 import avin.random.Random
 
 import dev.avinlang.typist.{
-  LongPassages, Practice, Row, Session, ShortPassages, TrickyWords, clock, draw, figuresOf, firstShown, hint,
-  longExcerpts, rowOf, rowsOf, shortExcerpts, spansOf, styleOf, Next, Pending, Right, Wrong
+  LongPassages, Practice, Row, Session, ShortPassages, TrickyWords, clock, draw, figuresOf,
+  firstShown, hint, longExcerpts, rowOf, rowsOf, shortExcerpts, spansOf, styleOf, Next, Pending,
+  Right, Wrong
 }
 
 import dev.avinlang.tui.{Char, Grid, KeyPress, Reverse, Span}
@@ -19,7 +20,7 @@ drawn(app: Practice, w: int, h: int, now: long) -> Grid
   g
 
 // The column of the first cell drawn reversed in row `y`, the cursor; -1 for none.
-cursorColumn(g: Grid, y: int) -> int = (0 ..< g.width).indexWhere(x -> g(x, y).style.has(Reverse))
+cursorColumn(g: Grid, y: int) -> int = (0..<g.width).indexWhere(x -> g(x, y).style.has(Reverse))
 
 @test("words wrap together; the space at a break belongs to the row before it")
 wrapping()
@@ -42,7 +43,7 @@ coverage()
       val rs = rowsOf(e.text, cols)
       assertEq(rs(0).start, 0)
       assertEq(rs(rs.length - 1).end, e.text.charCount)
-      for k in 1 ..< rs.length
+      for k in 1..<rs.length
         assertEq(rs(k).start, rs(k - 1).end)
 
 @test("the cursor's row, and the end of the passage on the last row")
@@ -74,8 +75,8 @@ runs()
       Span("ab", Some(styleOf(Right))),
       Span("·", Some(styleOf(Wrong))),
       Span("c", Some(styleOf(Next))),
-      Span("d", Some(styleOf(Pending)))
-    ]
+      Span("d", Some(styleOf(Pending))),
+    ],
   )
   assertEq(spansOf(s, Row(2, 2)), [])
 
@@ -134,7 +135,7 @@ scrollingView()
   typeText(app, text.take(text.charCount - 1), 0)
   val g = drawn(app, 40, 15, 0)
   // The box's right border, column 37, holds the bar: a track with the thumb at its end.
-  val bar = (7 ..< 11).map(y -> g(37, y).text).mkString("")
+  val bar = (7..<11).map(y -> g(37, y).text).mkString("")
   assert(bar.startsWith("│") and bar.endsWith("█"), bar)
   // The last character, still to type, is on the last row the box shows.
   val last = cursorColumn(g, 10)
@@ -155,7 +156,7 @@ resultsScreen()
     "Time     0:12",
     "Correct  2 of 2 characters",
     "Mistakes 0 of 2 keystrokes",
-    "Enter next  r retry  Esc menu  q quit"
+    "Enter next  r retry  Esc menu  q quit",
   ]
     assert(all.contains(want), want)
 
@@ -174,8 +175,8 @@ figures()
       ("Accuracy", "83%"),
       ("Time", "1:00"),
       ("Correct", "5 of 5 characters"),
-      ("Mistakes", "1 of 6 keystrokes")
-    ]
+      ("Mistakes", "1 of 6 keystrokes"),
+    ],
   )
 
 @test("times read as minutes and seconds")

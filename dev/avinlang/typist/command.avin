@@ -6,4 +6,5 @@ import avin.cli
 val version = "0.2.3"
 
 // What typist takes on its command line: `--help` and `--version`, and nothing else.
-val commandLine = cli.Parser("typist", "Typing practice in the terminal, with live speed and accuracy.", version)
+val commandLine =
+  cli.Parser("typist", "Typing practice in the terminal, with live speed and accuracy.", version)

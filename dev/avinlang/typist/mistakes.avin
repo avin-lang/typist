@@ -28,7 +28,7 @@ wordAt(target: Vector[char], at: int) -> Option[string]
   val after = target.indexWhere(c -> c.isWhitespace, at)
   val end = if after < 0 then target.length else after
   val inner = (i: int) -> start < i < end -1 and target(i - 1).isLetter and target(i + 1).isLetter
-  val word = (start ..< end)
+  val word = (start..<end)
     .filter(i -> target(i).isLetter or isApostrophe(target(i)) and inner(i))
     .map(i -> if target(i).isLetter then target(i).toString else "'")
     .mkString("")
